@@ -1,0 +1,1633 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>食人者 · 狂人异闻录</title>
+  <style>
+    /* ===== 基础重置 ===== */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    /* ===== 字体引入 ===== */
+    @import url('https://fonts.googleapis.com/css2?family=ZCOOL+XiaoWei&display=swap');
+
+    :root {
+      --blood: #8b0000;
+      --ink: #1a0a00;
+      --paper: #e8dfc8;
+      --paper-dark: #c9b99a;
+      --dim: #4a3728;
+      --glow: #c0392b;
+      --sanity-color: #4fc3f7;
+      --health-color: #ef9a9a;
+      --text-main: #2c1810;
+      --text-faded: #6b4c3b;
+      --tentacle: #1b5e20;
+    }
+
+    html, body {
+      width: 100%; height: 100%;
+      background: #0a0503;
+      font-family: 'ZCOOL XiaoWei', 'STKaiti', 'KaiTi', serif;
+      overflow: hidden;
+    }
+
+    /* ===== 背景纸张效果 ===== */
+    #app {
+      width: 100%; height: 100%;
+      background:
+        radial-gradient(ellipse at 20% 50%, rgba(139,0,0,0.05) 0%, transparent 60%),
+        radial-gradient(ellipse at 80% 20%, rgba(27,94,32,0.04) 0%, transparent 60%),
+        linear-gradient(180deg, #0a0503 0%, #120804 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* 纸张颗粒背景 */
+    #app::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ===== 标题屏 ===== */
+    #title-screen {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 10;
+      background: #070302;
+    }
+
+    .title-kanji {
+      font-size: clamp(48px, 8vw, 96px);
+      color: var(--blood);
+      letter-spacing: 0.3em;
+      text-shadow: 0 0 40px rgba(139,0,0,0.8), 0 0 80px rgba(139,0,0,0.4);
+      animation: titlePulse 3s ease-in-out infinite;
+      line-height: 1.2;
+      text-align: center;
+    }
+    .title-sub {
+      font-size: clamp(14px, 2vw, 20px);
+      color: #6b4c3b;
+      letter-spacing: 0.5em;
+      margin-top: 16px;
+      text-shadow: 0 0 10px rgba(100,60,40,0.5);
+    }
+    .title-cthulhu {
+      font-size: clamp(10px, 1.5vw, 14px);
+      color: #2d4a2d;
+      letter-spacing: 0.8em;
+      margin-top: 8px;
+      font-style: italic;
+      text-shadow: 0 0 10px rgba(27,94,32,0.6);
+    }
+    .title-divider {
+      width: 200px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--blood), transparent);
+      margin: 24px 0;
+    }
+    .title-quote {
+      font-size: clamp(11px, 1.4vw, 15px);
+      color: #4a3728;
+      text-align: center;
+      max-width: 400px;
+      line-height: 2;
+      letter-spacing: 0.1em;
+    }
+    #start-btn {
+      margin-top: 40px;
+      padding: 12px 48px;
+      background: transparent;
+      border: 1px solid var(--blood);
+      color: var(--blood);
+      font-family: inherit;
+      font-size: 18px;
+      letter-spacing: 0.4em;
+      cursor: pointer;
+      transition: all 0.3s;
+      position: relative;
+      overflow: hidden;
+    }
+    #start-btn::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: var(--blood);
+      transform: scaleX(0);
+      transition: transform 0.3s;
+      transform-origin: left;
+    }
+    #start-btn:hover::before { transform: scaleX(1); }
+    #start-btn:hover { color: #e8dfc8; }
+    #start-btn span { position: relative; z-index: 1; }
+
+    @keyframes titlePulse {
+      0%, 100% { text-shadow: 0 0 40px rgba(139,0,0,0.8), 0 0 80px rgba(139,0,0,0.4); }
+      50% { text-shadow: 0 0 60px rgba(139,0,0,1), 0 0 120px rgba(139,0,0,0.6), 0 0 160px rgba(139,0,0,0.2); }
+    }
+
+    /* 触手装饰 */
+    .tentacle-deco {
+      position: absolute;
+      font-size: 80px;
+      opacity: 0.06;
+      color: #1b5e20;
+      pointer-events: none;
+      animation: tentacleWave 8s ease-in-out infinite;
+    }
+    .tentacle-deco:nth-child(1) { top: 10%; left: 5%; animation-delay: 0s; }
+    .tentacle-deco:nth-child(2) { bottom: 10%; right: 5%; animation-delay: -4s; transform: scaleX(-1); }
+    @keyframes tentacleWave {
+      0%, 100% { transform: rotate(-5deg); }
+      50% { transform: rotate(5deg); }
+    }
+
+    /* ===== 游戏主界面 ===== */
+    #game-screen {
+      display: none;
+      width: 100%; height: 100%;
+      flex-direction: column;
+    }
+    #game-screen.active { display: flex; }
+
+    /* 顶部 HUD */
+    #hud {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 24px;
+      background: rgba(10,5,3,0.9);
+      border-bottom: 1px solid rgba(139,0,0,0.3);
+      flex-shrink: 0;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .hud-title {
+      font-size: 14px;
+      color: var(--blood);
+      letter-spacing: 0.3em;
+      text-shadow: 0 0 10px rgba(139,0,0,0.5);
+    }
+    .stat-group { display: flex; gap: 20px; align-items: center; flex-wrap: wrap; }
+    .stat-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .stat-label {
+      font-size: 11px;
+      color: #4a3728;
+      letter-spacing: 0.2em;
+    }
+    .stat-bar {
+      width: 100px;
+      height: 6px;
+      background: rgba(255,255,255,0.1);
+      border-radius: 3px;
+      overflow: hidden;
+    }
+    .stat-fill {
+      height: 100%;
+      border-radius: 3px;
+      transition: width 0.5s ease;
+    }
+    .sanity-fill { background: linear-gradient(90deg, #1565c0, #4fc3f7); }
+    .health-fill { background: linear-gradient(90deg, #b71c1c, #ef9a9a); }
+    .stat-val {
+      font-size: 11px;
+      color: #6b4c3b;
+      min-width: 32px;
+      text-align: right;
+    }
+    .chapter-tag {
+      font-size: 11px;
+      color: #4a3728;
+      letter-spacing: 0.2em;
+      border: 1px solid rgba(74,55,40,0.4);
+      padding: 3px 10px;
+    }
+
+    /* 主内容区 */
+    #main-area {
+      flex: 1;
+      display: flex;
+      overflow: hidden;
+    }
+
+    /* 日记本左侧 */
+    #diary-panel {
+      flex: 1;
+      overflow-y: auto;
+      padding: 32px 40px;
+      background:
+        linear-gradient(180deg, rgba(232,223,200,0.03) 0%, transparent 100%),
+        rgba(10,5,3,0.6);
+      border-right: 1px solid rgba(139,0,0,0.15);
+      scrollbar-width: thin;
+      scrollbar-color: rgba(139,0,0,0.3) transparent;
+    }
+
+    .scene-title {
+      font-size: clamp(16px, 2vw, 22px);
+      color: var(--blood);
+      letter-spacing: 0.3em;
+      margin-bottom: 24px;
+      text-shadow: 0 0 20px rgba(139,0,0,0.4);
+      border-left: 2px solid var(--blood);
+      padding-left: 16px;
+    }
+
+    .scene-text {
+      font-size: clamp(13px, 1.5vw, 16px);
+      color: #c9b99a;
+      line-height: 2.2;
+      letter-spacing: 0.08em;
+      margin-bottom: 16px;
+      opacity: 0;
+      animation: fadeInText 0.8s forwards;
+    }
+    .scene-text.emphasis {
+      color: #e8dfc8;
+      text-shadow: 0 0 8px rgba(232,223,200,0.2);
+    }
+    .scene-text.horror {
+      color: #8b4513;
+      font-style: italic;
+    }
+    .scene-text.cthulhu {
+      color: #2e7d32;
+      font-style: italic;
+      text-shadow: 0 0 8px rgba(46,125,50,0.4);
+      letter-spacing: 0.15em;
+    }
+    .scene-text.thought {
+      color: #7b8fa6;
+      font-style: italic;
+      padding-left: 24px;
+      border-left: 1px solid rgba(123,143,166,0.3);
+    }
+
+    @keyframes fadeInText {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* 插图区域 */
+    .scene-image {
+      width: 100%;
+      max-width: 320px;
+      margin: 20px auto;
+      display: block;
+      border: 1px solid rgba(139,0,0,0.2);
+      box-shadow: 0 0 30px rgba(139,0,0,0.15);
+      filter: sepia(0.4) contrast(1.1) brightness(0.8);
+    }
+
+    /* 异象文字 */
+    .glitch-text {
+      color: var(--blood);
+      position: relative;
+      display: inline-block;
+    }
+    .glitch-text::after {
+      content: attr(data-text);
+      position: absolute;
+      left: 2px; top: 0;
+      color: #1b5e20;
+      clip-path: inset(0 0 60% 0);
+      animation: glitch 2s infinite;
+      opacity: 0.6;
+    }
+    @keyframes glitch {
+      0%, 90%, 100% { clip-path: inset(0 0 60% 0); transform: translateX(0); }
+      91% { clip-path: inset(20% 0 40% 0); transform: translateX(-2px); }
+      93% { clip-path: inset(50% 0 10% 0); transform: translateX(2px); }
+      95% { clip-path: inset(0 0 80% 0); transform: translateX(0); }
+    }
+
+    /* 选项区域 */
+    #choices-panel {
+      width: 280px;
+      flex-shrink: 0;
+      padding: 24px 20px;
+      background: rgba(7,3,2,0.8);
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      border-left: 1px solid rgba(139,0,0,0.15);
+    }
+
+    .choices-label {
+      font-size: 11px;
+      color: #4a3728;
+      letter-spacing: 0.4em;
+      margin-bottom: 6px;
+      text-align: center;
+    }
+
+    .choice-btn {
+      background: transparent;
+      border: 1px solid rgba(139,0,0,0.25);
+      color: #c9b99a;
+      font-family: inherit;
+      font-size: clamp(12px, 1.3vw, 14px);
+      letter-spacing: 0.08em;
+      line-height: 1.8;
+      padding: 12px 16px;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.25s;
+      position: relative;
+      overflow: hidden;
+    }
+    .choice-btn::before {
+      content: '';
+      position: absolute;
+      left: 0; top: 0; bottom: 0;
+      width: 2px;
+      background: var(--blood);
+      transform: scaleY(0);
+      transition: transform 0.25s;
+    }
+    .choice-btn:hover {
+      border-color: rgba(139,0,0,0.6);
+      color: #e8dfc8;
+      background: rgba(139,0,0,0.08);
+    }
+    .choice-btn:hover::before { transform: scaleY(1); }
+    .choice-btn.sanity-cost { border-color: rgba(79,195,247,0.2); }
+    .choice-btn.sanity-cost:hover { border-color: rgba(79,195,247,0.5); }
+
+    .choice-tag {
+      display: inline-block;
+      font-size: 10px;
+      padding: 1px 6px;
+      border-radius: 2px;
+      margin-bottom: 4px;
+      letter-spacing: 0.1em;
+    }
+    .tag-sanity { background: rgba(21,101,192,0.3); color: #4fc3f7; }
+    .tag-danger { background: rgba(183,28,28,0.3); color: #ef9a9a; }
+    .tag-insight { background: rgba(46,125,50,0.3); color: #81c784; }
+
+    /* 分隔线 */
+    .choices-sep {
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(139,0,0,0.2), transparent);
+      margin: 4px 0;
+    }
+
+    /* 理智崩溃特效 */
+    #sanity-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(139,0,0,0.0);
+      pointer-events: none;
+      z-index: 100;
+      transition: background 0.5s;
+    }
+    #sanity-overlay.flash {
+      animation: sanityFlash 0.8s ease-out;
+    }
+    @keyframes sanityFlash {
+      0% { background: rgba(139,0,0,0.6); }
+      100% { background: rgba(139,0,0,0.0); }
+    }
+
+    /* 屏幕抖动 */
+    @keyframes screenShake {
+      0%, 100% { transform: translate(0, 0); }
+      10% { transform: translate(-3px, 2px); }
+      20% { transform: translate(3px, -2px); }
+      30% { transform: translate(-2px, -3px); }
+      40% { transform: translate(2px, 3px); }
+      50% { transform: translate(-3px, 0); }
+      60% { transform: translate(3px, 1px); }
+      70% { transform: translate(-1px, -2px); }
+      80% { transform: translate(1px, 2px); }
+      90% { transform: translate(-2px, 1px); }
+    }
+    .shake { animation: screenShake 0.5s ease-out; }
+
+    /* 幻象覆盖层 */
+    #vision-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      background: rgba(0,0,0,0.85);
+      align-items: center;
+      justify-content: center;
+    }
+    #vision-overlay.show { display: flex; }
+    .vision-box {
+      max-width: 500px;
+      padding: 40px;
+      border: 1px solid rgba(27,94,32,0.5);
+      box-shadow: 0 0 60px rgba(27,94,32,0.3), inset 0 0 40px rgba(0,0,0,0.5);
+      text-align: center;
+    }
+    .vision-symbol {
+      font-size: 48px;
+      color: #1b5e20;
+      text-shadow: 0 0 30px rgba(27,94,32,0.8);
+      margin-bottom: 20px;
+      animation: symbolPulse 2s ease-in-out infinite;
+    }
+    @keyframes symbolPulse {
+      0%, 100% { opacity: 0.6; transform: scale(1); }
+      50% { opacity: 1; transform: scale(1.1); }
+    }
+    .vision-text {
+      font-size: 15px;
+      color: #81c784;
+      line-height: 2;
+      letter-spacing: 0.1em;
+      margin-bottom: 24px;
+    }
+    .vision-close {
+      padding: 8px 32px;
+      background: transparent;
+      border: 1px solid rgba(27,94,32,0.5);
+      color: #81c784;
+      font-family: inherit;
+      font-size: 13px;
+      letter-spacing: 0.3em;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+    .vision-close:hover {
+      background: rgba(27,94,32,0.2);
+    }
+
+    /* 结局屏 */
+    #ending-screen {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 300;
+      background: #000;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      text-align: center;
+      padding: 40px;
+    }
+    #ending-screen.show { display: flex; }
+    .ending-type {
+      font-size: 12px;
+      letter-spacing: 0.6em;
+      margin-bottom: 16px;
+      text-transform: uppercase;
+    }
+    .ending-title {
+      font-size: clamp(24px, 5vw, 48px);
+      letter-spacing: 0.4em;
+      margin-bottom: 24px;
+      line-height: 1.3;
+    }
+    .ending-text {
+      max-width: 500px;
+      font-size: clamp(13px, 1.5vw, 16px);
+      line-height: 2.2;
+      color: #6b4c3b;
+      letter-spacing: 0.08em;
+      margin-bottom: 32px;
+    }
+    .ending-restart {
+      padding: 10px 40px;
+      background: transparent;
+      border: 1px solid;
+      font-family: inherit;
+      font-size: 14px;
+      letter-spacing: 0.4em;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+
+    /* 日记页数 */
+    .diary-page {
+      font-size: 10px;
+      color: rgba(74,55,40,0.5);
+      text-align: right;
+      margin-bottom: 8px;
+      letter-spacing: 0.3em;
+    }
+
+    /* 竖排装饰文字 */
+    .vert-deco {
+      writing-mode: vertical-rl;
+      font-size: 10px;
+      color: rgba(139,0,0,0.2);
+      letter-spacing: 0.3em;
+      position: absolute;
+      right: 292px;
+      top: 50%;
+      transform: translateY(-50%);
+      pointer-events: none;
+      display: none;
+    }
+    @media (min-width: 900px) { .vert-deco { display: block; } }
+
+    /* 移动端适配 */
+    @media (max-width: 700px) {
+      #main-area { flex-direction: column; }
+      #choices-panel { width: 100%; border-left: none; border-top: 1px solid rgba(139,0,0,0.15); }
+      #diary-panel { padding: 20px; }
+      .stat-bar { width: 60px; }
+    }
+
+    /* 滚动条 */
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(139,0,0,0.3); border-radius: 2px; }
+
+    /* 扫描线效果 */
+    #scanlines {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      background: repeating-linear-gradient(
+        0deg,
+        transparent,
+        transparent 2px,
+        rgba(0,0,0,0.03) 2px,
+        rgba(0,0,0,0.03) 4px
+      );
+    }
+
+    /* 加载动画 */
+    .loading-dots::after {
+      content: '';
+      animation: dots 1.5s infinite;
+    }
+    @keyframes dots {
+      0% { content: ''; }
+      33% { content: '.'; }
+      66% { content: '..'; }
+      100% { content: '...'; }
+    }
+
+    /* 笔记本线条 */
+    .note-lines {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.02;
+      background-image: repeating-linear-gradient(
+        transparent,
+        transparent 31px,
+        rgba(139,0,0,0.5) 31px,
+        rgba(139,0,0,0.5) 32px
+      );
+    }
+  </style>
+</head>
+<body>
+<div id="app">
+  <div id="scanlines"></div>
+  <div id="sanity-overlay"></div>
+
+  <!-- 标题屏 -->
+  <div id="title-screen">
+    <div class="tentacle-deco">𝕋</div>
+    <div class="tentacle-deco">𝕺</div>
+    <div class="title-kanji">食&ensp;人&ensp;者</div>
+    <div class="title-sub">— 狂人异闻录 —</div>
+    <div class="title-cthulhu">Ph'nglui mglw'nafh Cthulhu R'lyeh wgah'nagl fhtagn</div>
+    <div class="title-divider"></div>
+    <div class="title-quote">
+      "今天晚上，很好的月光。<br>
+      我不见他，已是三十多年；<br>
+      今天见了，精神分外爽快。<br>
+      才知道以前的三十多年，全是发昏。<br>
+      然而须十分小心——<br>
+      <em style="color:#2e7d32">祂</em>说，月光之下，<span class="glitch-text" data-text="吃人">吃人</span>者醒了。"
+    </div>
+    <button id="start-btn" onclick="startGame()">
+      <span>翻开日记</span>
+    </button>
+  </div>
+
+  <!-- 游戏主屏 -->
+  <div id="game-screen">
+    <!-- HUD -->
+    <div id="hud">
+      <div class="hud-title">☽ 食人者 · 狂人异闻录</div>
+      <div class="stat-group">
+        <div class="stat-item">
+          <span class="stat-label">理智</span>
+          <div class="stat-bar">
+            <div class="stat-fill sanity-fill" id="sanity-bar" style="width:100%"></div>
+          </div>
+          <span class="stat-val" id="sanity-val">100</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-label">生命</span>
+          <div class="stat-bar">
+            <div class="stat-fill health-fill" id="health-bar" style="width:100%"></div>
+          </div>
+          <span class="stat-val" id="health-val">100</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-label">洞察</span>
+          <span class="stat-val" id="insight-val" style="color:#81c784">0</span>
+        </div>
+      </div>
+      <div class="chapter-tag" id="chapter-tag">第一章</div>
+    </div>
+
+    <!-- 主区域 -->
+    <div id="main-area">
+      <div id="diary-panel">
+        <div class="note-lines"></div>
+        <div id="scene-content"></div>
+      </div>
+      <div class="vert-deco">吃人者之书 · 昔者仓颉作书 · 鬼夜哭</div>
+      <div id="choices-panel">
+        <div class="choices-label">— 选 择 —</div>
+        <div id="choices-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 幻象弹窗 -->
+  <div id="vision-overlay">
+    <div class="vision-box">
+      <div class="vision-symbol" id="vision-symbol">⌖</div>
+      <div class="vision-text" id="vision-text"></div>
+      <button class="vision-close" onclick="closeVision()">—— 闭上眼睛 ——</button>
+    </div>
+  </div>
+
+  <!-- 结局屏 -->
+  <div id="ending-screen" id="ending-screen">
+    <div class="ending-type" id="ending-type"></div>
+    <div class="ending-title" id="ending-title"></div>
+    <div class="ending-text" id="ending-text"></div>
+    <button class="ending-restart" id="ending-restart" onclick="restartGame()"></button>
+  </div>
+</div>
+
+<script>
+// ============================================================
+// 游戏状态
+// ============================================================
+const state = {
+  sanity: 100,
+  health: 100,
+  insight: 0,
+  chapter: 1,
+  flags: new Set(),
+  currentScene: 'intro'
+};
+
+// ============================================================
+// 场景数据库
+// ============================================================
+const scenes = {
+
+  // ======== 第一章：月夜 ========
+  intro: {
+    chapter: '第一章 · 月光之夜',
+    title: '日记　第一则',
+    content: [
+      { type: 'diary-date', text: '今夜月色甚好。' },
+      { type: 'text', text: '我从昏睡中醒来，不知是几更时分。窗纸透进一片白光，凉得像死人的眼。' },
+      { type: 'text', text: '我已在这宅子里病了三十余日。大哥每日来看我，眼神却总让我觉得不对。' },
+      { type: 'emphasis', text: '——他在看我的脖颈。我确信。' },
+      { type: 'text', text: '我侧过头望向窗外，月光正照在院中那棵老槐树上。树皮上有什么东西在蠕动。' },
+      { type: 'cthulhu', text: '不是虫。' },
+      { type: 'text', text: '我用指甲掐了一下掌心，血珠渗出，是真实的疼痛。然而窗外那团东西——' },
+      { type: 'thought', text: '它有太多条腿。手臂。触须。没有眼睛，却在看着我。' },
+    ],
+    choices: [
+      { text: '推开窗户，细看那树', next: 'ch1_open_window', tagType: 'danger', tagText: '危险', effect: { health: -5 } },
+      { text: '翻出日记本，开始记录所见', next: 'ch1_write_diary', tagType: 'insight', tagText: '洞察', effect: { insight: 1 } },
+      { text: '把被子蒙过头，假装入睡', next: 'ch1_hide', effect: { sanity: -5 } },
+    ]
+  },
+
+  ch1_open_window: {
+    chapter: '第一章 · 月光之夜',
+    title: '窗外之物',
+    content: [
+      { type: 'text', text: '我推开木窗，夜风卷进来，带着腐叶与某种甜腻的气息——那是血的气味，然而比血更甜。' },
+      { type: 'text', text: '槐树上空无一物。' },
+      { type: 'emphasis', text: '然而地上有痕迹。' },
+      { type: 'text', text: '月光下，泥土中印着许多细长的沟槽，如同百足之虫爬过，然而太宽，太深，宽得像一只——' },
+      { type: 'cthulhu', text: '「前方之物无法以人语描述。我只知道，当我看清那痕迹的完整形状，我的理智便少了一片。」' },
+      { type: 'thought', text: '隔壁赵贵翁家的狗嗥叫了一声，随后沉寂。永远的沉寂。' },
+      { type: 'text', text: '我看见那团阴影缓缓滑入了门缝之中。是我家的门。' },
+    ],
+    choices: [
+      { text: '拿起书桌上的蜡烛，去查看走廊', next: 'ch1_corridor', tagType: 'danger', tagText: '危险', effect: { health: -10 } },
+      { text: '立刻把窗锁死，在日记里记下阴影的形状', next: 'ch1_record_shadow', tagType: 'insight', tagText: '洞察', effect: { insight: 2, sanity: -5 } },
+      { text: '大声呼喊大哥的名字', next: 'ch1_call_brother' },
+    ]
+  },
+
+  ch1_write_diary: {
+    chapter: '第一章 · 月光之夜',
+    title: '笔录',
+    content: [
+      { type: 'text', text: '我点亮床头的油灯，取出那本蓝皮日记。这是我清醒时唯一的寄托。' },
+      { type: 'text', text: '我试图描述窗外所见，然而笔尖触到纸面，那些词语便消失了——不是忘记，是某种力量不允许我写下它的名字。' },
+      { type: 'emphasis', text: '我只写得出：它有触须。它是古老的。它在等待。' },
+      { type: 'text', text: '写到一半，我的手停住了。我看见自己的影子在墙上，然而影子的形状——不是我的。' },
+      { type: 'cthulhu', text: '那影子多了六条臂。它们缓缓向外伸展，像是在伸懒腰。' },
+      { type: 'thought', text: '我迅速回头。什么都没有。只有月光与我，与这本日记。' },
+    ],
+    choices: [
+      { text: '继续记录，试图描述影子的形态', next: 'ch1_record_shadow', tagType: 'insight', tagText: '洞察+2', effect: { insight: 2, sanity: -10 }, tagType2: 'sanity', tagText2: '理智-10' },
+      { text: '翻看日记前几页，寻找线索', next: 'ch1_old_diary', tagType: 'insight', tagText: '洞察+1', effect: { insight: 1 } },
+      { text: '吹灭油灯，不敢再看影子', next: 'ch1_darkness', effect: { sanity: -8 } },
+    ]
+  },
+
+  ch1_hide: {
+    chapter: '第一章 · 月光之夜',
+    title: '被窝之中',
+    content: [
+      { type: 'text', text: '我把被子蒙过头顶，捂住耳朵，用力想着寻常之事——集市、豆腐、晒衣绳……' },
+      { type: 'text', text: '无用。' },
+      { type: 'emphasis', text: '因为我听见了脚步声。不是人的脚步，是许多许多条腿同时踩在木地板上发出的声音——' },
+      { type: 'cthulhu', text: '「咔哒。咔哒。咔哒。咔哒。咔哒。咔哒。咔哒。」' },
+      { type: 'text', text: '声音在门外停下了。' },
+      { type: 'thought', text: '我在被窝里屏住呼吸。一秒，两秒，三十秒。' },
+      { type: 'text', text: '然后，一张纸片从门缝里滑了进来。' },
+    ],
+    choices: [
+      { text: '等待天亮，再去捡那张纸片', next: 'ch1_paper_later', effect: { sanity: -5 } },
+      { text: '立刻爬下床，捡起纸片', next: 'ch1_paper_now', effect: { insight: 1 } },
+    ]
+  },
+
+  ch1_corridor: {
+    chapter: '第一章 · 月光之夜',
+    title: '走廊',
+    content: [
+      { type: 'text', text: '走廊漆黑，蜡烛的光晕只有一尺方圆。我一步一步挪动，生怕踩出声音。' },
+      { type: 'text', text: '我看见了它留下的痕迹：一道黏液的轨迹，沿着地板，朝向厨房延伸。' },
+      { type: 'emphasis', text: '厨房里传来了咀嚼声。' },
+      { type: 'horror', text: '不是肉的声音——是骨头。是软骨和脆骨被缓慢、细致地磨碎的声音。' },
+      { type: 'text', text: '我推开厨房的门缝，仅一寸——' },
+      { type: 'cthulhu', text: '「我永远不应该看那一眼。然而我看了。那是我洞察的代价，也是我理智的坟。」' },
+      { type: 'text', text: '厨房里，大哥坐在灶前，正在吃什么。他的背对着我，然而他的脊椎处——多了三双眼睛——都转过来看我。' },
+    ],
+    choices: [
+      { text: '逃回房间，在日记上记下一切', next: 'ch2_morning', effect: { sanity: -15, insight: 3 }, tagType: 'sanity', tagText: '理智-15', tagType2: 'insight', tagText2: '洞察+3' },
+      { text: '忍住恐惧，继续观察', next: 'ch1_watch_brother', effect: { health: -20, insight: 5 }, tagType: 'danger', tagText: '危险', tagType2: 'insight', tagText2: '洞察+5' },
+    ]
+  },
+
+  ch1_record_shadow: {
+    chapter: '第一章 · 月光之夜',
+    title: '影形录',
+    content: [
+      { type: 'text', text: '我强迫自己的手再次提笔，把那道影子的轮廓一笔一笔描下来。' },
+      { type: 'text', text: '六条附臂，每条末端分叉为七，每个分叉又有细小的吸盘，圆形，排列成螺旋——' },
+      { type: 'cthulhu', text: '那是某个古老符文的形状。我在某处见过。是哪里？' },
+      { type: 'emphasis', text: '是镇上孔庙门楣上的雕花。就是那个形状。' },
+      { type: 'text', text: '三十年来被我视为祥瑞纹样的装饰——原来是它的印记。' },
+      { type: 'thought', text: '这世界有多少这样的印记，早已刻在了我们看不见的地方？' },
+    ],
+    choices: [
+      { text: '明天去孔庙查证', next: 'ch2_morning', effect: { insight: 1 }, tagType: 'insight', tagText: '标记目标' },
+      { text: '现在就出门，今夜去孔庙', next: 'ch1_night_temple', effect: { health: -15, insight: 3 }, tagType: 'danger', tagText: '危险' },
+    ]
+  },
+
+  ch1_call_brother: {
+    chapter: '第一章 · 月光之夜',
+    title: '大哥',
+    content: [
+      { type: 'text', text: '我喊了大哥的名字。沉默了片刻，走廊里有了脚步声。' },
+      { type: 'text', text: '门开了。大哥站在门框里，手持油灯。他的脸是我熟悉的脸，然而他的眼睛——' },
+      { type: 'emphasis', text: '——瞳孔是竖缝。像猫，又像蛇，又像某种更古老的东西。' },
+      { type: 'text', text: '"你病着，不要乱动。"他说，声音和以前一模一样，"我已经请了何先生，明日来诊。"' },
+      { type: 'thought', text: '我盯着他的眼睛。他也在看我。对视了十秒后，他转身离开，带上了门。' },
+      { type: 'cthulhu', text: '门带上的一瞬，我听见他低声说了一句话，不是中文，不是任何我听过的语言，却让我的骨缝里一阵酸疼。' },
+    ],
+    choices: [
+      { text: '悄悄跟上去，看他去哪里', next: 'ch1_follow_brother', effect: { health: -10, insight: 2 } },
+      { text: '坐在床上等天亮，思考大哥异常', next: 'ch2_morning', effect: { sanity: -5, insight: 1 } },
+    ]
+  },
+
+  ch1_old_diary: {
+    chapter: '第一章 · 月光之夜',
+    title: '旧页',
+    content: [
+      { type: 'text', text: '我翻开了日记的前几页——那是病前写的字，笔迹端正，内容寻常。' },
+      { type: 'text', text: '然而今夜再看，我才发现了某样东西。' },
+      { type: 'emphasis', text: '每隔七行，便有一个字笔画略粗，像是刻意描重了一笔。我从未注意过这些字。' },
+      { type: 'text', text: '我把这些字依次取出——' },
+      { type: 'cthulhu', text: '「 吾 · 乃 · 旧 · 者 · 汝 · 非 · 人 」' },
+      { type: 'thought', text: '这是我自己的笔迹。是我在某个我不记得的夜晚，用我的手，写下的话。' },
+    ],
+    choices: [
+      { text: '把日记烧掉，不敢再读', next: 'ch1_burn_diary', effect: { sanity: -10, insight: -1 } },
+      { text: '检查全本日记，找出所有隐藏的字', next: 'ch1_decode_diary', effect: { sanity: -15, insight: 5 }, tagType: 'insight', tagText: '洞察+5' },
+      { text: '若无其事地把日记放回原处，等待天亮', next: 'ch2_morning', effect: { sanity: -5 } },
+    ]
+  },
+
+  ch1_paper_now: {
+    chapter: '第一章 · 月光之夜',
+    title: '纸片',
+    content: [
+      { type: 'text', text: '那张纸片是旧纸，边缘焦黄，上面的字用朱砂写成。' },
+      { type: 'emphasis', text: '"知晓者，存活。无知者，饱腹。"' },
+      { type: 'text', text: '落款是一个名字，我不认识——但那笔法，和我日记里的字，一模一样。' },
+      { type: 'cthulhu', text: '纸片背面画着一个图形：一个圆，圆内有不规则的角，角上有细长的线——恰好是十三条。' },
+      { type: 'thought', text: '我盯着那个图形，脑中忽然浮现出一个念头：我在梦里画过这个图。不止一次。' },
+    ],
+    choices: [
+      { text: '把纸片藏好，明日寻找知情者', next: 'ch2_morning', effect: { insight: 2 }, tagType: 'insight', tagText: '获得线索' },
+      { text: '大声念出纸片上的文字', next: 'ch1_read_aloud', effect: { sanity: -15, insight: 3 }, tagType: 'sanity', tagText: '危险' },
+    ]
+  },
+
+  ch1_watch_brother: {
+    chapter: '第一章 · 月光之夜',
+    title: '真相之一',
+    content: [
+      { type: 'text', text: '我撑着颤抖的腿，多看了三秒。' },
+      { type: 'text', text: '大哥背上的那三双眼睛，在灶火的映照下，发出幽绿色的光。他手中所持的——' },
+      { type: 'horror', text: '——是一根骨头。人的骨头。肱骨，我学过解剖，我确认。' },
+      { type: 'text', text: '然后他转过头来，那一刻，他的脸——是我的脸。' },
+      { type: 'emphasis', text: '我仓皇逃回房间，在日记本上颤抖地写：大哥是假的。或者，我是假的。' },
+      { type: 'cthulhu', text: '……或者我们都是同一个东西分裂出来的幻象，正在被某个古老之物缓慢消化。' },
+    ],
+    choices: [
+      { text: '天亮后装作无事，寻机出逃', next: 'ch2_morning', effect: { insight: 3 }, flag: 'brother_secret' },
+    ]
+  },
+
+  ch1_follow_brother: {
+    chapter: '第一章 · 月光之夜',
+    title: '跟踪',
+    content: [
+      { type: 'text', text: '我踩着他的脚步声，悄悄推开房门。' },
+      { type: 'text', text: '大哥走进了后院——那里有一口已经干涸二十年的老井。' },
+      { type: 'text', text: '他站在井沿，弯腰朝下望，嘴里轻声说着那种我听不懂的语言，声音越来越低，越来越像喉咙深处发出的嗡鸣。' },
+      { type: 'cthulhu', text: '井里有什么在回应。那声音从地底传来，像是整座山在说话。' },
+      { type: 'emphasis', text: '大哥慢慢把整个上身探进了井里，双脚还踩在地上，然而他的身体太长了——长得不应该。' },
+      { type: 'thought', text: '我跑了。我不知道跑了多远。当我停下来，我已经在街上了，天还是黑的，四下无人。' },
+    ],
+    choices: [
+      { text: '返回家，等待天亮', next: 'ch2_morning', effect: { sanity: -10, insight: 2 }, flag: 'brother_well' },
+      { text: '就此出逃，去找镇里的医师何先生', next: 'ch2_doctor', effect: { insight: 2 }, flag: 'brother_well' },
+    ]
+  },
+
+  ch1_darkness: {
+    chapter: '第一章 · 月光之夜',
+    title: '黑暗',
+    content: [
+      { type: 'text', text: '我吹灭油灯，黑暗如同液体一般涌进来。' },
+      { type: 'text', text: '在黑暗中，我的思想变得异常清晰——也许是因为我看不见任何东西，所以那个东西也看不见我？' },
+      { type: 'text', text: '然而黑暗中有气息。甜腻的，腐败的，像老房子里陈年的霉味，又像肉市上的腥气。' },
+      { type: 'cthulhu', text: '我感觉它在房间里。就在我旁边的黑暗中，它的触须已经悬停在距我三寸的地方，在我的皮肤上细细嗅探。' },
+      { type: 'thought', text: '我一动不动，直到天光透进来。那气息消失了。' },
+      { type: 'text', text: '但我不确定它是离开了，还是只是学会了白日隐藏。' },
+    ],
+    choices: [
+      { text: '天亮了，去找大哥谈谈', next: 'ch2_morning', effect: { sanity: -8 } },
+    ]
+  },
+
+  ch1_night_temple: {
+    chapter: '第一章 · 月光之夜',
+    title: '深夜的孔庙',
+    content: [
+      { type: 'text', text: '月光下，青石板路反射着冷光。镇里的人都睡了——或者说，我以为都睡了。' },
+      { type: 'text', text: '孔庙的大门并未上锁。我推开它，里面的气味让我恶心：香灰，鼠粪，和那种甜腻的气息。' },
+      { type: 'emphasis', text: '门楣上的雕花在月光下清晰可辨——那是触须。六条触须，每条分叉为七，末端有螺旋吸盘。' },
+      { type: 'text', text: '整座孔庙的装饰，凡是我以为的"祥云纹"——全是触须。全是它的印记。' },
+      { type: 'cthulhu', text: '这座庙从未祭祀过孔子。' },
+      { type: 'horror', text: '庙中央的神龛里，不是木制牌位，是一个用人骨拼成的圆形图案。和纸片上的图，一模一样。' },
+    ],
+    choices: [
+      { text: '取下那个骨图带走', next: 'ch2_morning', effect: { health: -15, insight: 4 }, flag: 'has_bone_diagram', tagType: 'insight', tagText: '关键道具' },
+      { text: '原地记录，但不取走任何东西', next: 'ch2_morning', effect: { insight: 3 } },
+    ]
+  },
+
+  ch1_burn_diary: {
+    chapter: '第一章 · 月光之夜',
+    title: '焚书',
+    content: [
+      { type: 'text', text: '我点燃日记，看着那些笔迹在火焰中卷曲，化为灰烬。' },
+      { type: 'text', text: '燃烧时，纸张发出了一种声音——极细极微，像是在说话。' },
+      { type: 'horror', text: '是我的声音。在说：你烧不掉我。我已经写进你的骨头里了。' },
+      { type: 'text', text: '日记化为灰烬后，那些字——出现在我的掌心皮肤上，淡淡的，红色的，如同胎记。' },
+    ],
+    choices: [
+      { text: '等天亮，寻找出路', next: 'ch2_morning', effect: { sanity: -10 } },
+    ]
+  },
+
+  ch1_decode_diary: {
+    chapter: '第一章 · 月光之夜',
+    title: '解码',
+    content: [
+      { type: 'text', text: '我花了一个时辰，把整本日记的隐藏字全部找出来。' },
+      { type: 'emphasis', text: '它们拼成了一段话：' },
+      { type: 'cthulhu', text: '「吾乃旧者　汝非人　汝为吾之器　三十年前　吾种汝之颅　今月圆之夜　吾将收获」' },
+      { type: 'text', text: '三十年前——那正是我出生的年份。' },
+      { type: 'thought', text: '大哥常说，我出生时，母亲难产，许多邻人来探望，后来都不记得了。都不记得了。' },
+      { type: 'text', text: '月圆之夜。今夜正是月圆。' },
+    ],
+    choices: [
+      { text: '立刻出逃', next: 'ch2_morning', effect: { insight: 3 }, flag: 'knows_truth', tagType: 'insight', tagText: '重大线索' },
+    ]
+  },
+
+  ch1_paper_later: {
+    chapter: '第一章 · 月光之夜',
+    title: '天亮',
+    content: [
+      { type: 'text', text: '我在被窝里熬过了漫长的黑夜。脚步声在门外停了很久，最终消失。' },
+      { type: 'text', text: '天光渗进窗纸。我从床上爬起，走向那张纸片。' },
+      { type: 'text', text: '然而地上干干净净。什么都没有。' },
+      { type: 'emphasis', text: '但我的床下，有一滩黏液，已经干涸了，边缘是焦黑色的。' },
+    ],
+    choices: [
+      { text: '等大哥醒来，若无其事地吃早饭', next: 'ch2_morning', effect: { sanity: -5 } },
+    ]
+  },
+
+  ch1_read_aloud: {
+    chapter: '第一章 · 月光之夜',
+    title: '呼唤',
+    content: [
+      { type: 'text', text: '我念出了纸片上的字。声音在房间里回响——然后在回响之后，又有另一个声音跟着念了一遍。' },
+      { type: 'text', text: '不是回声。是另一个声音，来自地板之下。' },
+      { type: 'cthulhu', text: '房间颤动了一下，像一只沉睡的巨兽翻了个身。' },
+      { type: 'emphasis', text: '然后万籁俱寂，什么都没发生。' },
+      { type: 'horror', text: '只是，第二天清晨，邻居赵贵翁的儿子失踪了。没有人能说清楚。' },
+    ],
+    choices: [
+      { text: '天亮了，出去打探消息', next: 'ch2_morning', effect: { sanity: -15, insight: 2 }, flag: 'summoned_something' },
+    ]
+  },
+
+  // ======== 第二章：白日礼教 ========
+  ch2_morning: {
+    chapter: '第二章 · 礼教之重',
+    title: '日记　第七则',
+    content: [
+      { type: 'diary-date', text: '早饭时，众人皆如常。' },
+      { type: 'text', text: '我坐在桌边，看大哥布饭，看老佣妇盛粥。他们的一举一动，今日都像是表演——太整齐，太顺畅，像是排练过的。' },
+      { type: 'text', text: '粥里有什么东西沉在底部，圆形，暗红色，比蚕豆略小——' },
+      { type: 'thought', text: '我没有说什么。我喝了那碗粥。' },
+      { type: 'emphasis', text: '饭后，大哥说：何先生今日来诊，你要配合，不得乱说话。' },
+      { type: 'text', text: '"乱说话"——这四个字他说得极为自然，然而他的眼睛在说：你已经看见了。你知道太多了。' },
+    ],
+    choices: [
+      { text: '配合何先生诊治，私下试探他是否知情', next: 'ch2_doctor', effect: { insight: 1 } },
+      { text: '趁大哥不注意，偷偷出门', next: 'ch2_escape_attempt' },
+      { text: '直接质问大哥："你们要吃我？"', next: 'ch2_confront_brother', tagType: 'danger', tagText: '危险', effect: { sanity: -10 } },
+      { text: '假装顺从，暗中寻找武器', next: 'ch2_find_weapon', effect: { insight: 1 } },
+    ]
+  },
+
+  ch2_doctor: {
+    chapter: '第二章 · 礼教之重',
+    title: '何先生',
+    content: [
+      { type: 'text', text: '何先生是个五十余岁的老人，须发花白，手指细长，有一种不属于他年纪的弹性。' },
+      { type: 'text', text: '他为我把脉，眼睛一直盯着我的额头，而不是我的手腕。' },
+      { type: 'emphasis', text: '"脉象无碍，"他说，"只是魂不守舍，需静养。"' },
+      { type: 'text', text: '他开了一张方子，上面的字我大多认识，然而有一味药我从未见过——' },
+      { type: 'cthulhu', text: '"昏明草"。他解释说，这是镇里古井旁才有的野草，能安魂定魄。' },
+      { type: 'thought', text: '古井。那口干涸的老井。大哥昨夜去的地方。' },
+      { type: 'text', text: '他站起来要走，我低声问他："何先生，您相信这世上有吃人的东西吗？"他的背影顿了一下，没有回头，说："小心些。"' },
+    ],
+    choices: [
+      { text: '追上何先生，私下深谈', next: 'ch2_doctor_talk', effect: { insight: 2 } },
+      { text: '回房，把那张方子藏起来研究', next: 'ch2_study_prescription', effect: { insight: 2 } },
+      { text: '去镇上买药，实则探查古井', next: 'ch2_old_well', effect: { health: -10, insight: 3 }, tagType: 'danger', tagText: '危险' },
+    ]
+  },
+
+  ch2_escape_attempt: {
+    chapter: '第二章 · 礼教之重',
+    title: '出逃',
+    content: [
+      { type: 'text', text: '我趁大哥在书房，悄悄走向正门。' },
+      { type: 'text', text: '门已锁了。不是用钥匙锁的——门缝里穿插着几根细长的骨质物件，像一只手从外面把门封死了，而且那"手"的手指有九节。' },
+      { type: 'text', text: '后门？后门的门轴已经长出了什么——肉质的，粉红色的，把门合为墙的一部分。' },
+      { type: 'horror', text: '这座宅子正在把我包裹起来。' },
+      { type: 'emphasis', text: '大哥在走廊里叫我去喝药。他的声音很平静。很正常。' },
+    ],
+    choices: [
+      { text: '从窗户翻出去', next: 'ch2_window_escape', effect: { health: -15, insight: 1 }, tagType: 'danger', tagText: '危险' },
+      { text: '假装乖顺，回去喝药，寻机再逃', next: 'ch2_drink_medicine', effect: { sanity: -10 } },
+    ]
+  },
+
+  ch2_confront_brother: {
+    chapter: '第二章 · 礼教之重',
+    title: '质问',
+    content: [
+      { type: 'text', text: '大哥抬起头，看了我很久。' },
+      { type: 'text', text: '然后他笑了，那种笑容是我见过的最正常的笑容——' },
+      { type: 'emphasis', text: '"你病得不轻，"他说，"这都是幻觉，是风寒侵脑。"' },
+      { type: 'text', text: '他起身来拉我的手，他的手是温的，是人的温度——然而当他握住我的手腕的那一刻，我感到手腕处有什么东西轻轻震动，像是有什么细小的东西在我皮肤下面动了一下。' },
+      { type: 'cthulhu', text: '「种在颅内的东西，也在身体其他部位有种植。它在确认我。」' },
+      { type: 'thought', text: '我迅速把手抽回来。大哥眼中有一瞬的空洞——然后那层"人"的伪装重新覆上去，他叹了口气，说去躺下吧。' },
+    ],
+    choices: [
+      { text: '进房间，秘密寻找对抗的办法', next: 'ch2_find_weapon', effect: { sanity: -5, insight: 2 } },
+      { text: '找机会去镇上找人帮忙', next: 'ch2_seek_help', effect: { insight: 1 } },
+    ]
+  },
+
+  ch2_find_weapon: {
+    chapter: '第二章 · 礼教之重',
+    title: '寻器',
+    content: [
+      { type: 'text', text: '我在房间里翻找。菜刀被收走了，锄头不见了，连裁纸的刻刀也不在文具盒里。' },
+      { type: 'text', text: '然而我在地板缝隙里，发现了一块石头——黑色的，拳头大小，触感异常凉，表面有细密的纹路。' },
+      { type: 'emphasis', text: '那纹路是文字，是极古老的文字，我不认识，然而我盯着它，脑中浮现出两个词：' },
+      { type: 'cthulhu', text: '"辟邪"——和——"封印"。' },
+      { type: 'text', text: '那块石头让我感到一种奇异的心安。当我握着它，身体里那些细小震动消失了。' },
+    ],
+    choices: [
+      { text: '把石头带在身上，去面对大哥', next: 'ch2_morning_end', effect: { insight: 3 }, flag: 'has_stone', tagType: 'insight', tagText: '获得道具' },
+      { text: '用石头上的文字临摹到日记里，研究它', next: 'ch2_study_stone', effect: { insight: 4, sanity: -5 }, tagType: 'insight', tagText: '洞察+4' },
+    ]
+  },
+
+  ch2_doctor_talk: {
+    chapter: '第二章 · 礼教之重',
+    title: '何先生的话',
+    content: [
+      { type: 'text', text: '我追上何先生，把他拉到巷子里。他没有挣脱，只是看着我，神色复杂。' },
+      { type: 'text', text: '"你知道，"我说，"你知道这镇子里有什么。"' },
+      { type: 'text', text: '他沉默了很长时间，然后从袖中取出一个小纸包，塞到我手里。' },
+      { type: 'emphasis', text: '"这不是药。这是记录。"他说，"我父亲的父亲的父亲记下来的，三代了。在这镇里，每隔三十三年——"' },
+      { type: 'horror', text: '话未说完，他的嘴忽然闭上，他的双眼变白，他的喉咙里发出那种嗡鸣声——' },
+      { type: 'cthulhu', text: '他被某种东西截断了。远处，我看见大哥站在巷口，望着我们。' },
+      { type: 'thought', text: '何先生回过神来，脸色惨白："快走。把那纸包烂在肚子里。"' },
+    ],
+    choices: [
+      { text: '打开纸包，看里面的记录', next: 'ch2_morning_end', effect: { insight: 5 }, flag: 'has_record', tagType: 'insight', tagText: '重要道具' },
+    ]
+  },
+
+  ch2_old_well: {
+    chapter: '第二章 · 礼教之重',
+    title: '古井',
+    content: [
+      { type: 'text', text: '那口井在宅子后院角落，用一块青石板盖着，石板上长满了苔藓。' },
+      { type: 'text', text: '我搬开青石板，俯身向下看——' },
+      { type: 'text', text: '井里没有水。但井壁上，从上到下，布满了文字，用手指甲刻出的，每个字都有指甲划过的白痕。' },
+      { type: 'emphasis', text: '我辨认出了其中一行：某年，我父亲的字迹。再深处，是我祖父的。再深处，是更模糊的更老的字。' },
+      { type: 'cthulhu', text: '每个人都写着同样的话：我们喂了它。它还想要更多。愿后来者莫如我。' },
+      { type: 'horror', text: '然后井底，有什么在动。在慢慢上升。' },
+    ],
+    choices: [
+      { text: '把青石板盖回去，迅速离开', next: 'ch2_morning_end', effect: { sanity: -15, insight: 4 }, flag: 'knows_well' },
+      { text: '等它上来，与它对话', next: 'ending_bad_1', tagType: 'danger', tagText: '极危险', effect: { health: -40 } },
+    ]
+  },
+
+  ch2_study_prescription: {
+    chapter: '第二章 · 礼教之重',
+    title: '方子',
+    content: [
+      { type: 'text', text: '"昏明草"——我查遍了家里所有的药典，没有记载。' },
+      { type: 'text', text: '然而这三个字让我想起了一首童谣，幼年时镇里的孩子都唱：' },
+      { type: 'cthulhu', text: '"昏明草，生井旁，吃了清醒，喝了忘，忘了一切方太平，清醒之人喂饥荒。"' },
+      { type: 'emphasis', text: '所以这味药，是叫我忘记一切所见，乖乖等待被"收获"？' },
+      { type: 'thought', text: '还是说，它真的能让我保持清醒，对抗那个古老之物？' },
+      { type: 'text', text: '两种解读，我无法判断。这是陷阱，还是出路？' },
+    ],
+    choices: [
+      { text: '去找那棵草，自行判断', next: 'ch2_old_well', effect: { insight: 2, health: -10 } },
+      { text: '相信何先生，喝了那副药', next: 'ch2_drink_medicine', effect: { sanity: 10, insight: -1 } },
+    ]
+  },
+
+  ch2_window_escape: {
+    chapter: '第二章 · 礼教之重',
+    title: '翻窗',
+    content: [
+      { type: 'text', text: '我从窗户翻出去，落地时扭了脚踝，钻心地疼。' },
+      { type: 'text', text: '我跑向大街——但街上的人，赵贵翁、面铺老板、学堂的王先生，他们都停下来看着我。' },
+      { type: 'text', text: '那种眼神——' },
+      { type: 'emphasis', text: '不是人看人的眼神。是饿了很久的东西，看见了食物的眼神。' },
+      { type: 'cthulhu', text: '我后退了两步，他们没有追来，只是静静地看着。有人的嘴角开始慢慢上扬，超过了人脸应有的弧度。' },
+      { type: 'text', text: '整座镇子，都是它的了。' },
+    ],
+    choices: [
+      { text: '往镇外跑，逃出去', next: 'ch3_escape', effect: { health: -10, insight: 2 }, flag: 'escaped_home' },
+      { text: '回到家里——那里至少是已知的危险', next: 'ch2_drink_medicine', effect: { sanity: -10 } },
+    ]
+  },
+
+  ch2_seek_help: {
+    chapter: '第二章 · 礼教之重',
+    title: '求助无门',
+    content: [
+      { type: 'text', text: '我去敲了邻家的门。赵贵翁出来，和蔼地问我有何事。' },
+      { type: 'text', text: '我刚说了一句"我家里有——"他便笑起来，说："你病了，快回去好好休养。"' },
+      { type: 'text', text: '他的话和大哥的一模一样。措辞，语气，连那个笑容都一模一样。' },
+      { type: 'horror', text: '我去敲了学堂王先生的门。他说了同样的话，同样的笑容。' },
+      { type: 'emphasis', text: '这不是巧合。这是同一张嘴在说话。' },
+    ],
+    choices: [
+      { text: '去找何先生——他似乎是例外', next: 'ch2_doctor_talk', effect: { insight: 2 } },
+      { text: '认清现实：只能靠自己', next: 'ch2_find_weapon', effect: { insight: 1 } },
+    ]
+  },
+
+  ch2_drink_medicine: {
+    chapter: '第二章 · 礼教之重',
+    title: '药',
+    content: [
+      { type: 'text', text: '我喝了那碗药，苦的，带着一丝泥土的气息。' },
+      { type: 'text', text: '半个时辰后，我感到一种奇异的平静——不是麻木，而是某种东西在我意识的边缘退潮了，退得远远的。' },
+      { type: 'text', text: '它还在，但变小了，变远了，像是隔了一层厚棉布。' },
+      { type: 'thought', text: '我不知道这是好事还是坏事——是因为药有效，还是因为我的理智已经开始主动回避真相？' },
+    ],
+    choices: [
+      { text: '趁着暂时清醒，继续调查', next: 'ch2_morning_end', effect: { sanity: 15 } },
+    ]
+  },
+
+  ch2_study_stone: {
+    chapter: '第二章 · 礼教之重',
+    title: '石上文字',
+    content: [
+      { type: 'text', text: '我把石头上的文字一笔一笔临摹下来，花了整个下午。' },
+      { type: 'text', text: '临摹完成后，我发现那些文字在页面上形成了某种构型——不是段落，是一张图。' },
+      { type: 'emphasis', text: '是它的形状。完整的形状，从未有人绘出过、描述过的形状，被刻在那块石头上。' },
+      { type: 'cthulhu', text: '我的理智告诉我不要继续看这张图，然而我已经看了太久，它已经印在了我的眼底——当我闭上眼，我就看见它。' },
+      { type: 'thought', text: '但我也明白了一件事：这张图里有一处空白，是一个关键部位缺失了——' },
+      { type: 'text', text: '那个部位，正是它的心脏，或者说，它的意志之核。' },
+    ],
+    choices: [
+      { text: '继续调查，寻找那个缺失的部分', next: 'ch2_morning_end', effect: { sanity: -15, insight: 6 }, flag: 'knows_weakness', tagType: 'insight', tagText: '核心线索' },
+    ]
+  },
+
+  ch2_morning_end: {
+    chapter: '第二章 · 礼教之重',
+    title: '暗流',
+    content: [
+      { type: 'text', text: '日子一天天过去。我装作安分，实则暗中积累着每一块碎片。' },
+      { type: 'text', text: '我渐渐明白了整件事的轮廓：' },
+      { type: 'emphasis', text: '三十三年前，这个镇子用一个初生婴儿的颅骨作为容器，封印了某个从深渊中来的古老存在。那个婴儿——就是我。' },
+      { type: 'text', text: '每隔三十三年，当月圆之夜来临，那东西会用宿主的身体完成复苏。' },
+      { type: 'cthulhu', text: '镇子里的所有人，早已是它的信徒。他们在等候那个夜晚，等候它从我这具身体里走出来，踏入世间。' },
+      { type: 'horror', text: '我只有三天时间。三天后，月将再圆。' },
+    ],
+    choices: [
+      { text: '利用三天时间制定逃跑计划', next: 'ch3_escape', effect: { insight: 1 } },
+      { text: '利用三天时间寻找封印的方法', next: 'ch3_seal', effect: { sanity: -10, insight: 2 } },
+      { text: '利用三天时间向它靠近，试图与其谈判', next: 'ch3_negotiate', effect: { sanity: -20, insight: 5 }, tagType: 'sanity', tagText: '理智危险' },
+    ]
+  },
+
+  // ======== 第三章：月圆之夜 ========
+  ch3_escape: {
+    chapter: '第三章 · 月圆之夜',
+    title: '奔逃',
+    content: [
+      { type: 'text', text: '我趁着月圆的前一夜，从后院的矮墙翻出，奔向镇外。' },
+      { type: 'text', text: '田野是沉默的。月光把我的影子拉得极长，像另一个人在追我。' },
+      { type: 'text', text: '然而当我跑到镇口的石桥时，我停下来了。' },
+      { type: 'emphasis', text: '桥对面，站着无数人。镇子里所有的人——都站在那里，面无表情地看着我。' },
+      { type: 'cthulhu', text: '他们没有阻拦我。只是站着。只是看着。那种沉默比任何追捕都更令人窒息。' },
+      { type: 'text', text: '我明白了：逃离不能解决问题。它种在我颅内的东西，无论我跑到哪里，月圆之夜，它都会复苏。' },
+    ],
+    choices: [
+      { text: '推开人群，继续逃，哪怕只是逃开这一夜', next: 'ending_escape', effect: { health: -20 } },
+      { text: '回头，面对那座镇子，面对那件事', next: 'ch3_final_night', effect: { insight: 2 } },
+    ]
+  },
+
+  ch3_seal: {
+    chapter: '第三章 · 月圆之夜',
+    title: '封印之道',
+    content: [
+      { type: 'text', text: '何先生给我的纸包里，有三代人记录的方法，凌乱，残缺，但我拼凑出了一件事：' },
+      { type: 'emphasis', text: '那个东西的"意志之核"悬浮于月光中，每逢月圆，它的核会暂时从它的身体上脱离出来，在宿主意识深处与宿主进行"整合"——这是它最脆弱的时刻。' },
+      { type: 'text', text: '若在整合之前，宿主主动进入那个层次，并以某种"明志"的方式划清界限——' },
+      { type: 'cthulhu', text: '理论上，封印可以再续三十三年，但代价是：宿主的意识会留在那个层次，不再能够回到现实。' },
+      { type: 'thought', text: '清醒，但永远不再存在于这个世界。' },
+    ],
+    choices: [
+      { text: '接受这个代价，选择封印', next: 'ch3_final_night', effect: { insight: 2 }, flag: 'plan_seal' },
+      { text: '寻找有没有能保全自身的方法', next: 'ch3_negotiate', effect: { sanity: -10 } },
+    ]
+  },
+
+  ch3_negotiate: {
+    chapter: '第三章 · 月圆之夜',
+    title: '与古者对话',
+    content: [
+      { type: 'text', text: '我在月圆前夕，独自坐在庭院中，闭上眼睛，让自己沉入它的意识里。' },
+      { type: 'text', text: '那是一片无边的黑暗，没有上下，没有时间——我感到自己只是宇宙中一粒尘埃，被一双无限大的眼睛注视着。' },
+      { type: 'cthulhu', text: '然后我听到了它的声音——不是语言，是含义直接注入脑中：' },
+      { type: 'emphasis', text: '"汝以为汝在做选择。汝之每一次选择，皆吾之安排。汝之勇气，亦是吾所给予之幻觉。"' },
+      { type: 'text', text: '然后它说了一件让我颤抖的事：' },
+      { type: 'horror', text: '"汝之清醒，亦是吾安排。吾欲汝清醒，以享恐惧之滋味。无知之人，不美，无味。"' },
+      { type: 'thought', text: '我所有的抵抗，都是它投喂给我的游戏。' },
+    ],
+    choices: [
+      { text: '接受这个真相，但依然选择抵抗——哪怕抵抗也是幻觉', next: 'ch3_final_night', effect: { sanity: -20, insight: 5 }, flag: 'knows_futility' },
+      { text: '被彻底击垮，接受成为它的容器', next: 'ending_bad_2', effect: { sanity: -50 } },
+    ]
+  },
+
+  ch3_final_night: {
+    chapter: '第三章 · 月圆之夜',
+    title: '最终之夜',
+    content: [
+      { type: 'text', text: '月圆了。' },
+      { type: 'text', text: '我坐在院中，看着月亮爬上中天，心出奇地平静。' },
+      { type: 'text', text: '大哥站在廊下，身后是佣妇，是赵贵翁，是整座镇子的人——他们都在等待那一刻。' },
+      { type: 'emphasis', text: '我翻开日记，翻到最后一页，提起笔——' },
+      { type: 'cthulhu', text: '月光下，那些字在纸上自动浮现，不是我写的，是它在借我的手说：「旧者复苏，礼教安泰，人间照旧。」' },
+      { type: 'text', text: '我笑了。' },
+      { type: 'thought', text: '因为就在那句话旁边，有一个空白——那个缺失的部位，那个意志之核，就在那片月光里，就在这一刻。' },
+    ],
+    choices: [
+      { text: '【封印】将笔尖刺入月光中那个虚空——以理智换封印', next: 'ending_seal', effect: { sanity: -30 }, flag: 'plan_seal', tagType: 'insight', tagText: '需要洞察≥8' },
+      { text: '【揭示】在日记上写下它的真名——将真相公之于众，无论代价', next: 'ending_truth', effect: { health: -40, sanity: -20 }, tagType: 'insight', tagText: '需要洞察≥12' },
+      { text: '【屈服】放下笔，任凭那一刻到来', next: 'ending_surrender' },
+    ]
+  },
+
+  // ======== 结局 ========
+  ending_escape: {
+    isEnding: true,
+    type: 'ending_b',
+    typeName: '结局 B · 逃离者',
+    title: '路在何方',
+    color: '#6b4c3b',
+    text: '你推开了人群，跑过了石桥，跑进了旷野，跑到了某个没有名字的小城。\n\n你不知道三天后发生了什么。那座镇子从地图上消失了，再也没有人提起它的名字。\n\n月圆之夜，你开始做同样的梦。\n\n你知道它没有消失。它只是找到了新的容器。\n\n你跑得很远，但那种甜腻的气息，依然时不时飘过来。',
+    restart: '再读一遍日记'
+  },
+
+  ending_bad_1: {
+    isEnding: true,
+    type: 'ending_d',
+    typeName: '结局 D · 入井者',
+    title: '深渊之吻',
+    color: '#1b5e20',
+    text: '你看见了它。\n\n不是一只触须的生物，不是日记里的影子，而是真正的它——\n\n无边，无形，无始，无终。在那一刻，你的理智碎成了齑粉。\n\n从井里出来的，是你的壳。它进来了，它很满意。\n\nPh\'nglui mglw\'nafh Cthulhu R\'lyeh wgah\'nagl fhtagn.',
+    restart: '重新开始'
+  },
+
+  ending_bad_2: {
+    isEnding: true,
+    type: 'ending_d',
+    typeName: '结局 D · 容器',
+    title: '它在微笑',
+    color: '#1b5e20',
+    text: '你放弃了。\n\n它很满意。\n\n你的身体依然行走，依然吃饭，依然向邻居道早安。\n\n只是，你已经不在里面了。\n\n你在某个非常深的地方，望着那个形似你的身影过着你的生活，\n\n一点，一点，被消化殆尽。\n\nPh\'nglui mglw\'nafh Cthulhu R\'lyeh wgah\'nagl fhtagn.',
+    restart: '重新开始'
+  },
+
+  ending_surrender: {
+    isEnding: true,
+    type: 'ending_c',
+    typeName: '结局 C · 顺从者',
+    title: '礼教安泰',
+    color: '#4a3728',
+    text: '你放下了笔。\n\n月光变得格外温柔，大哥走过来扶住你的肩膀，说："你终于想通了。"\n\n你明白了为什么古往今来，那么多人在礼教之下沉默——\n\n因为屈服是最容易的事，因为忘却是最甜蜜的礼物。\n\n第二天，你忘记了这一切。\n\n镇子依然如故，月圆依然如故，它在等待下一个三十三年。\n\n人间照旧。',
+    restart: '重新开始'
+  },
+
+  ending_seal: {
+    isEnding: true,
+    type: 'ending_a',
+    typeName: '结局 A · 封印者',
+    title: '以我为锁',
+    color: '#8b0000',
+    text: '你把笔尖刺入了月光。\n\n有一瞬间，宇宙安静了。\n\n然后你感到自己正在消融，不是死亡，是某种更彻底的状态——你的意识像一把钥匙，插进了那个无边的裂缝，锁上了，成为了锁的本身。\n\n大哥愣在原地，赵贵翁开始痛哭，镇子里的信徒们相继倒地——那种控制他们的力量，暂时撤离了。\n\n你的身体坐在院中，日记摊开在膝上，空白的最后一页上，有一行字，是你最后写下的：\n\n"救了孩子们。"\n\n三十三年后，月再圆。',
+    restart: '重启日记'
+  },
+
+  ending_truth: {
+    isEnding: true,
+    type: 'ending_s',
+    typeName: '结局 S · 真相者',
+    title: '字字珠玑，字字见血',
+    color: '#c0392b',
+    text: '你写下了它的真名。\n\n那是一个没有人能读出的名字——它不是给人看的，它是给宇宙看的，是一道裂缝的坐标，是一个古老意志的根号。\n\n当你写完最后一笔，你的手烧起来了，然后是手腕，然后是整个手臂——那些三十年来种在你身体里的东西，在燃烧，在尖叫，在试图逃跑。\n\n它没能逃掉。\n\n天亮时，你还活着，只是手已经废了，日记还在，上面的那页被烧去了一半，只留下最后一句：\n\n"从来如此，便对么？"\n\n镇子里的人渐渐恢复了正常，他们不记得发生过什么。\n\n只有你记得。\n\n只有你。',
+    restart: '重读日记'
+  },
+};
+
+// ============================================================
+// 游戏逻辑
+// ============================================================
+let visionQueue = [];
+let isVisionShowing = false;
+
+function startGame() {
+  document.getElementById('title-screen').style.display = 'none';
+  document.getElementById('game-screen').classList.add('active');
+  loadScene('intro');
+}
+
+function updateHUD() {
+  const s = state.sanity;
+  const h = state.health;
+  document.getElementById('sanity-bar').style.width = Math.max(0, s) + '%';
+  document.getElementById('health-bar').style.width = Math.max(0, h) + '%';
+  document.getElementById('sanity-val').textContent = Math.max(0, s);
+  document.getElementById('health-val').textContent = Math.max(0, h);
+  document.getElementById('insight-val').textContent = state.insight;
+
+  // 颜色变化
+  const sb = document.getElementById('sanity-bar');
+  if (s <= 20) sb.style.background = 'linear-gradient(90deg, #880e4f, #e91e63)';
+  else if (s <= 50) sb.style.background = 'linear-gradient(90deg, #1565c0, #7986cb)';
+  else sb.style.background = 'linear-gradient(90deg, #1565c0, #4fc3f7)';
+}
+
+function loadScene(sceneId) {
+  const scene = scenes[sceneId];
+  if (!scene) {
+    console.error('Scene not found:', sceneId);
+    return;
+  }
+
+  state.currentScene = sceneId;
+
+  if (scene.isEnding) {
+    showEnding(scene);
+    return;
+  }
+
+  // 更新章节
+  document.getElementById('chapter-tag').textContent = scene.chapter.split('·')[0].trim();
+
+  // 渲染内容
+  const panel = document.getElementById('scene-content');
+  panel.innerHTML = '';
+
+  const dateEl = document.createElement('div');
+  dateEl.className = 'diary-page';
+  dateEl.textContent = scene.chapter;
+  panel.appendChild(dateEl);
+
+  const titleEl = document.createElement('div');
+  titleEl.className = 'scene-title';
+  titleEl.textContent = scene.title;
+  panel.appendChild(titleEl);
+
+  scene.content.forEach((item, index) => {
+    setTimeout(() => {
+      const el = document.createElement('p');
+      el.style.animationDelay = (index * 0.1) + 's';
+
+      switch(item.type) {
+        case 'diary-date':
+          el.className = 'scene-text emphasis';
+          el.textContent = item.text;
+          break;
+        case 'text':
+          el.className = 'scene-text';
+          el.textContent = item.text;
+          break;
+        case 'emphasis':
+          el.className = 'scene-text emphasis';
+          el.textContent = item.text;
+          break;
+        case 'horror':
+          el.className = 'scene-text horror';
+          el.textContent = item.text;
+          break;
+        case 'cthulhu':
+          el.className = 'scene-text cthulhu';
+          el.textContent = item.text;
+          break;
+        case 'thought':
+          el.className = 'scene-text thought';
+          el.textContent = item.text;
+          break;
+        default:
+          el.className = 'scene-text';
+          el.textContent = item.text;
+      }
+
+      panel.appendChild(el);
+      panel.scrollTop = panel.scrollHeight;
+    }, index * 120);
+  });
+
+  // 渲染选项
+  const choicesList = document.getElementById('choices-list');
+  choicesList.innerHTML = '';
+
+  scene.choices.forEach((choice, index) => {
+    setTimeout(() => {
+      const btn = document.createElement('button');
+      btn.className = 'choice-btn';
+
+      let inner = '';
+      if (choice.tagType) {
+        inner += `<div><span class="choice-tag tag-${choice.tagType}">${choice.tagText}</span>`;
+        if (choice.tagType2) {
+          inner += ` <span class="choice-tag tag-${choice.tagType2}">${choice.tagText2}</span>`;
+        }
+        inner += '</div>';
+      }
+      inner += choice.text;
+
+      // 洞察检查
+      if (choice.next === 'ending_seal' && state.insight < 8) {
+        inner += '<div style="font-size:10px;color:#b71c1c;margin-top:4px">（需要洞察 ≥ 8）</div>';
+        btn.disabled = true;
+        btn.style.opacity = '0.4';
+        btn.style.cursor = 'not-allowed';
+      }
+      if (choice.next === 'ending_truth' && state.insight < 12) {
+        inner += '<div style="font-size:10px;color:#b71c1c;margin-top:4px">（需要洞察 ≥ 12）</div>';
+        btn.disabled = true;
+        btn.style.opacity = '0.4';
+        btn.style.cursor = 'not-allowed';
+      }
+
+      btn.innerHTML = inner;
+
+      if (!btn.disabled) {
+        btn.addEventListener('click', () => makeChoice(choice));
+      }
+
+      choicesList.appendChild(btn);
+    }, scene.content.length * 120 + index * 80);
+  });
+}
+
+function makeChoice(choice) {
+  // 应用效果
+  if (choice.effect) {
+    const e = choice.effect;
+    if (e.sanity) {
+      state.sanity = Math.min(100, Math.max(0, state.sanity + e.sanity));
+      if (e.sanity < 0) triggerSanityEffect(e.sanity);
+    }
+    if (e.health) {
+      state.health = Math.min(100, Math.max(0, state.health + e.health));
+    }
+    if (e.insight !== undefined) {
+      state.insight = Math.max(0, state.insight + e.insight);
+    }
+  }
+
+  // 设置旗帜
+  if (choice.flag) {
+    state.flags.add(choice.flag);
+  }
+
+  updateHUD();
+
+  // 检查死亡
+  if (state.health <= 0) {
+    showEnding({
+      isEnding: true,
+      type: 'ending_d',
+      typeName: '结局 D · 肉身消亡',
+      title: '骨已空，肉已尽',
+      color: '#1b5e20',
+      text: '你的身体支撑不住了。\n\n也许是失血，也许是那些寄居在你体内的东西终于等不及了。\n\n你倒在院子里，月光很白。\n\n你最后的意识是：我终究没有找到答案。\n\nPh\'nglui mglw\'nafh Cthulhu R\'lyeh wgah\'nagl fhtagn.',
+      restart: '重新开始'
+    });
+    return;
+  }
+
+  // 完全崩溃
+  if (state.sanity <= 0) {
+    showEnding({
+      isEnding: true,
+      type: 'ending_d',
+      typeName: '结局 D · 理智溃散',
+      title: '真疯与假疯',
+      color: '#1b5e20',
+      text: '你再也分不清什么是真的了。\n\n也许那些触须从未存在，也许大哥背上没有眼睛，也许你只是一个真正的疯子。\n\n你坐在院中，笑着，哭着，在地上画圈——那些圆，有十三个角，你自己也不知道为什么要画。\n\n大哥说：总算清醒了。',
+      restart: '重新开始'
+    });
+    return;
+  }
+
+  // 触发幻象（低理智随机）
+  if (state.sanity < 40 && Math.random() < 0.3) {
+    const visions = [
+      { symbol: '⌖', text: '你突然看见——大哥的脸在说话，但嘴没有动。那声音是从他脊背上的眼睛里发出来的。\n\n"你也是我们的。"' },
+      { symbol: '✦', text: '地板下有指节轻叩木板的声音。规律的，像在数拍：一、二、三……当数到十三，停顿一下，再从一开始。' },
+      { symbol: '◈', text: '你的影子没有跟着你动。它静静地贴在墙上，抬起头看着你，然后慢慢地，竖起了第六根手指。' },
+      { symbol: '⊗', text: '有一瞬间，你看见了整个宇宙——不是星辰，是那个东西的身体。它无处不在。它就是宇宙本身。' },
+    ];
+    const v = visions[Math.floor(Math.random() * visions.length)];
+    showVision(v.symbol, v.text);
+    return;
+  }
+
+  loadScene(choice.next);
+}
+
+function triggerSanityEffect(delta) {
+  const overlay = document.getElementById('sanity-overlay');
+  overlay.classList.remove('flash');
+  void overlay.offsetWidth;
+  overlay.classList.add('flash');
+
+  if (delta <= -15) {
+    document.getElementById('app').classList.remove('shake');
+    void document.getElementById('app').offsetWidth;
+    document.getElementById('app').classList.add('shake');
+  }
+}
+
+function showVision(symbol, text) {
+  document.getElementById('vision-symbol').textContent = symbol;
+  document.getElementById('vision-text').innerHTML = text.replace(/\n/g, '<br>');
+  document.getElementById('vision-overlay').classList.add('show');
+  isVisionShowing = true;
+}
+
+function closeVision() {
+  document.getElementById('vision-overlay').classList.remove('show');
+  isVisionShowing = false;
+  // 幻象结束后继续流程——重新渲染当前场景的选项状态
+  const scene = scenes[state.currentScene];
+  if (scene && !scene.isEnding) {
+    // 如果有挂起的选项，继续执行
+    const pendingChoice = window._pendingChoice;
+    if (pendingChoice) {
+      window._pendingChoice = null;
+      loadScene(pendingChoice);
+    }
+  }
+}
+
+function showEnding(ending) {
+  const screen = document.getElementById('ending-screen');
+  const typeEl = document.getElementById('ending-type');
+  const titleEl = document.getElementById('ending-title');
+  const textEl = document.getElementById('ending-text');
+  const restartBtn = document.getElementById('ending-restart');
+
+  typeEl.textContent = ending.typeName;
+  typeEl.style.color = ending.color;
+  titleEl.textContent = ending.title;
+  titleEl.style.color = ending.color;
+  titleEl.style.textShadow = `0 0 40px ${ending.color}80`;
+  textEl.innerHTML = ending.text.replace(/\n/g, '<br>');
+  restartBtn.textContent = ending.restart || '重新开始';
+  restartBtn.style.borderColor = ending.color;
+  restartBtn.style.color = ending.color;
+
+  screen.style.display = 'flex';
+  screen.style.opacity = '0';
+  setTimeout(() => {
+    screen.style.transition = 'opacity 2s';
+    screen.style.opacity = '1';
+  }, 100);
+}
+
+function restartGame() {
+  state.sanity = 100;
+  state.health = 100;
+  state.insight = 0;
+  state.chapter = 1;
+  state.flags.clear();
+  state.currentScene = 'intro';
+
+  document.getElementById('ending-screen').style.display = 'none';
+  document.getElementById('game-screen').classList.remove('active');
+  document.getElementById('title-screen').style.display = 'flex';
+  updateHUD();
+}
+
+// 初始化
+updateHUD();
+</script>
+</body>
+</html>
